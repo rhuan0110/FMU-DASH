@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FMU Analytics | Apostas Esportivas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0A0A0F;
+            background: radial-gradient(circle at 20% 30%, #0D0D14 0%, #050508 100%);
+            min-height: 100vh;
+            color: #E8EDF2;
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #1E1E2A; }
+        ::-webkit-scrollbar-thumb { background: #CC092F; border-radius: 8px; }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 200px;
+            background: rgba(8, 8, 14, 0.95);
+            backdrop-filter: blur(12px);
+            border-right: 1px solid rgba(204, 9, 47, 0.2);
+            position: fixed;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-container {
+            padding: 28px 20px;
+            border-bottom: 1px solid rgba(204, 9, 47, 0.2);
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .logo-img {
+            max-width: 100%;
+            height: auto;
+            max-height: 50px;
+        }
+
+        .nav-menu { padding: 0 16px; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            color: #9CA3AF;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .nav-item:hover { background: rgba(204, 9, 47, 0.12); color: #fff; transform: translateX(4px); }
+        .nav-item.active { background: rgba(204, 9, 47, 0.18); color: #CC092F; border-left: 2px solid #CC092F; }
+        .nav-item i { width: 20px; font-size: 14px; }
+
+        .main-content {
+            flex: 1;
+            margin-left: 200px;
+            padding: 24px 32px;
+        }
+
+        /* HEADER COM 3 BADGES */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .header-left h1 {
+            font-size: 26px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #CC092F);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .header-left p {
+            font-size: 13px;
+            color: #7E8494;
+            margin-top: 4px;
+        }
+        .badges-container {
+            display: flex;
+            gap: 12px;
+        }
+        .badge {
+            background: rgba(204, 9, 47, 0.12);
+            border: 1px solid rgba(204, 9, 47, 0.3);
+            border-radius: 40px;
+            padding: 6px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .badge i { color: #CC092F; font-size: 14px; }
+        .badge strong { color: #CC092F; font-size: 18px; margin-right: 2px; }
+        .badge-total {
+            background: rgba(204, 9, 47, 0.15);
+            border-color: rgba(204, 9, 47, 0.4);
+        }
+        .badge-ativo {
+            background: rgba(16, 185, 129, 0.12);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        .badge-ativo i { color: #10B981; }
+        .badge-ativo strong { color: #10B981; }
+        .badge-inativo {
+            background: rgba(107, 114, 128, 0.12);
+            border-color: rgba(107, 114, 128, 0.3);
+        }
+        .badge-inativo i { color: #9CA3AF; }
+        .badge-inativo strong { color: #9CA3AF; }
+
+        /* CARDS ESTATÍSTICOS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: rgba(20, 20, 30, 0.75);
+            backdrop-filter: blur(8px);
+            border-radius: 14px;
+            padding: 14px;
+            border: 1px solid rgba(204, 9, 47, 0.15);
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .stat-card:hover {
+            border-color: rgba(204, 9, 47, 0.4);
+            transform: translateY(-2px);
+        }
+        .stat-icon { font-size: 20px; color: #CC092F; margin-bottom: 6px; }
+        .stat-value { font-size: 22px; font-weight: 700; color: #fff; }
+        .stat-label { font-size: 10px; color: #9CA3AF; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-detail { font-size: 8px; color: #555C6C; margin-top: 6px; }
+
+        /* KPIs */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .kpi-card {
+            background: rgba(20, 20, 30, 0.75);
+            backdrop-filter: blur(8px);
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+            border: 1px solid rgba(204, 9, 47, 0.15);
+            transition: all 0.2s;
+        }
+        .kpi-card:hover {
+            border-color: rgba(204, 9, 47, 0.3);
+            transform: translateY(-2px);
+        }
+        .kpi-number { font-size: 28px; font-weight: 700; color: #CC092F; }
+        .kpi-label { font-size: 11px; color: #CBD5E1; margin-top: 5px; }
+        .kpi-sub { font-size: 9px; color: #6B7280; margin-top: 3px; }
+
+        /* GRÁFICOS */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+        .chart-card {
+            background: rgba(20, 20, 30, 0.75);
+            backdrop-filter: blur(8px);
+            border-radius: 18px;
+            padding: 16px;
+            border: 1px solid rgba(204, 9, 47, 0.15);
+            margin-bottom: 22px;
+            transition: all 0.2s;
+        }
+        .chart-card:hover {
+            border-color: rgba(204, 9, 47, 0.3);
+        }
+        .chart-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #E2E8F0;
+            border-left: 3px solid #CC092F;
+            padding-left: 10px;
+        }
+        canvas { max-height: 200px; width: 100%; }
+
+        /* TABELAS */
+        .table-card {
+            background: rgba(20, 20, 30, 0.75);
+            backdrop-filter: blur(8px);
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 22px;
+            border: 1px solid rgba(204, 9, 47, 0.15);
+        }
+        .freq-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        .freq-table th {
+            padding: 10px;
+            background: rgba(204, 9, 47, 0.08);
+            color: #CC092F;
+            font-weight: 500;
+            border-bottom: 1px solid rgba(204, 9, 47, 0.2);
+        }
+        .freq-table td {
+            padding: 8px;
+            text-align: center;
+            border-bottom: 1px solid rgba(204, 9, 47, 0.08);
+            color: #CBD5E1;
+        }
+
+        .insight-card {
+            background: linear-gradient(135deg, rgba(204, 9, 47, 0.08), rgba(204, 9, 47, 0.02));
+            border: 1px solid rgba(204, 9, 47, 0.25);
+            border-radius: 16px;
+            padding: 18px;
+            margin-top: 0;
+        }
+        .insight-card h3 { color: #CC092F; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
+        .insight-card p { line-height: 1.5; color: #A0A8B8; font-size: 12px; }
+
+        footer {
+            text-align: center;
+            padding: 16px;
+            margin-top: 24px;
+            border-top: 1px solid rgba(204, 9, 47, 0.12);
+            font-size: 11px;
+            color: #6B7280;
+        }
+        .developer-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #CC092F;
+            margin-top: 4px;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 1200px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(3, 1fr); }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 16px; }
+            .badges-container { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="sidebar">
+        <div class="logo-container">
+            <img src="logo-FMU-1@3x-1.webp" alt="FMU" class="logo-img">
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item active" data-tab="dashboard"><i class="fas fa-chart-pie"></i><span>Dashboard</span></div>
+            <div class="nav-item" data-tab="analises"><i class="fas fa-chart-line"></i><span>Análises</span></div>
+            <div class="nav-item" data-tab="distribuicoes"><i class="fas fa-table"></i><span>Distribuições</span></div>
+            <div class="nav-item" data-tab="estatisticas"><i class="fas fa-calculator"></i><span>Estatísticas</span></div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="page-header">
+            <div class="header-left">
+                <h1>Pesquisa sobre Apostas Esportivas</h1>
+                <p>Análise estatística completa | 24 participantes</p>
+            </div>
+            <div class="badges-container">
+                <div class="badge badge-total">
+                    <i class="fas fa-users"></i>
+                    <span><strong>24</strong> respondentes</span>
+                </div>
+                <div class="badge badge-ativo">
+                    <i class="fas fa-check-circle"></i>
+                    <span><strong>19</strong> apostam</span>
+                </div>
+                <div class="badge badge-inativo">
+                    <i class="fas fa-ban"></i>
+                    <span><strong>5</strong> não apostam</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-chart-simple"></i></div><div class="stat-value">8,81</div><div class="stat-label">MÉDIA</div><div class="stat-detail">∑(xi×fi)/24</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-star"></i></div><div class="stat-value">1x/mês</div><div class="stat-label">MODA</div><div class="stat-detail">10 pessoas (42%)</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-chart-line"></i></div><div class="stat-value">2,5</div><div class="stat-label">MEDIANA</div><div class="stat-detail">50% aposta até 2,5x</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-chart-line"></i></div><div class="stat-value">12,05</div><div class="stat-label">DESVIO PADRÃO</div><div class="stat-detail">Alta dispersão</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-percent"></i></div><div class="stat-value">136,8%</div><div class="stat-label">CV</div><div class="stat-detail">Variabilidade extrema</div></div>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card"><div class="kpi-number">10</div><div class="kpi-label">Apostam 1x/mês</div><div class="kpi-sub">42% da amostra</div></div>
+                <div class="kpi-card"><div class="kpi-number">5</div><div class="kpi-label">Apostam 16+/mês</div><div class="kpi-sub">21% frequência intensa</div></div>
+                <div class="kpi-card"><div class="kpi-number">14</div><div class="kpi-label">Ganharam > R$500</div><div class="kpi-sub">58% ganho expressivo</div></div>
+                <div class="kpi-card"><div class="kpi-number">2</div><div class="kpi-label">Perderam > R$1.000</div><div class="kpi-sub">8% alto risco</div></div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="chart-card"><div class="chart-title"><i class="fas fa-chart-bar"></i> Frequência de Apostas</div><canvas id="freqChart"></canvas></div>
+                <div class="chart-card"><div class="chart-title"><i class="fas fa-chart-pie"></i> Gasto Médio Mensal</div><canvas id="gastoChart"></canvas></div>
+                <div class="chart-card"><div class="chart-title"><i class="fas fa-trophy"></i> Maior Ganho em Única Aposta</div><canvas id="ganhoChart"></canvas></div>
+                <div class="chart-card"><div class="chart-title"><i class="fas fa-skull-crosswalk"></i> Maior Prejuízo</div><canvas id="prejuizoChart"></canvas></div>
+            </div>
+        </div>
+
+        <!-- ANÁLISES -->
+        <div id="analises" class="tab-content">
+            <div class="dashboard-grid">
+                <div class="chart-card"><div class="chart-title">⏱️ Tempo de Experiência com Apostas</div><canvas id="experienciaChart2"></canvas></div>
+                <div class="chart-card"><div class="chart-title">⚖️ Comparativo: Ganhos > R$500 vs Perdas > R$1.000</div><canvas id="comparativoChart2"></canvas></div>
+            </div>
+            <div class="insight-card" style="margin-top: 20px;">
+                <h3><i class="fas fa-lightbulb"></i> Interpretação dos Resultados</h3>
+                <p><strong>Média (8,81) > Mediana (2,5):</strong> A média é mais de 3x maior que a mediana → forte assimetria positiva. A maioria aposta pouco, mas um grupo pequeno aposta muito e distorce a média.<br><br>
+                <strong>Desvio Padrão (12,05) e CV (136,8%):</strong> Valores extremamente altos → o grupo é muito heterogêneo.<br><br>
+                <strong>58% já ganharam mais de R$500:</strong> Reforço positivo que pode incentivar escalada do comportamento.<br><br>
+                <strong>21% frequência intensa + 8% perdas >R$1.000:</strong> Alerta de risco comportamental significativo!</p>
+            </div>
+        </div>
+
+        <!-- DISTRIBUIÇÕES -->
+        <div id="distribuicoes" class="tab-content">
+            <div class="table-card">
+                <div class="chart-title">📊 Distribuição de Frequência - Apostas por Mês</div>
+                <table class="freq-table">
+                    <thead><tr><th>Classe</th><th>fi</th><th>fri (%)</th><th>Fac</th></tr></thead>
+                    <tbody>
+                        <tr><td>1x por mês</td><td>10</td><td>41,7%</td><td>10</td></tr>
+                        <tr><td>2 a 3x por mês</td><td>3</td><td>12,5%</td><td>13</td></tr>
+                        <tr><td>4 a 7x por mês</td><td>4</td><td>16,7%</td><td>17</td></tr>
+                        <tr><td>8 a 15x por mês</td><td>2</td><td>8,3%</td><td>19</td></tr>
+                        <tr><td>16 a 30x por mês</td><td>3</td><td>12,5%</td><td>22</td></tr>
+                        <tr><td>Mais de 30x por mês</td><td>2</td><td>8,3%</td><td>24</td></tr>
+                        <tr style="background:rgba(204,9,47,0.08);"><td><strong>TOTAL</strong></td><td><strong>24</strong></td><td><strong>100%</strong></td><td>-</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-card">
+                <div class="chart-title">💰 Distribuição de Frequência - Gasto Mensal</div>
+                <table class="freq-table">
+                    <thead>
+                        <tr><th>Classe (R$)</th><th>fi</th><th>fri (%)</th><th>Fac</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>R$ 0</td><td>5</td><td>20,8%</td><td>5</td></tr>
+                        <tr><td>R$ 1 a R$ 200</td><td>8</td><td>33,3%</td><td>13</td></tr>
+                        <tr><td>R$ 201 a R$ 400</td><td>3</td><td>12,5%</td><td>16</td></tr>
+                        <tr><td>R$ 401 a R$ 600</td><td>2</td><td>8,3%</td><td>18</td></tr>
+                        <tr><td>R$ 601 a R$ 800</td><td>2</td><td>8,3%</td><td>20</td></tr>
+                        <tr><td>R$ 801 a R$ 1.000</td><td>2</td><td>8,3%</td><td>22</td></tr>
+                        <tr><td>R$ 1.001 ou mais</td><td>2</td><td>8,3%</td><td>24</td></tr>
+                        <tr style="background:rgba(204,9,47,0.08);"><td><strong>TOTAL</strong></td><td><strong>24</strong></td><td><strong>100%</strong></td><td>-</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ESTATÍSTICAS -->
+        <div id="estatisticas" class="tab-content">
+            <div class="stats-grid" style="margin-bottom: 20px;">
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-calculator"></i></div><div class="stat-value">8,81</div><div class="stat-label">MÉDIA</div><div class="stat-detail">∑(xi×fi)/n = 211,5/24</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-star"></i></div><div class="stat-value">1x/mês</div><div class="stat-label">MODA</div><div class="stat-detail">10 pessoas (42%)</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-chart-line"></i></div><div class="stat-value">2,5</div><div class="stat-label">MEDIANA</div><div class="stat-detail">Posições 12 e 13</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-chart-line"></i></div><div class="stat-value">12,05</div><div class="stat-label">DESVIO PADRÃO</div><div class="stat-detail">√[∑(xi-x̄)²fi/(n-1)]</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-percent"></i></div><div class="stat-value">136,8%</div><div class="stat-label">CV</div><div class="stat-detail">(12,05/8,81)×100</div></div>
+            </div>
+            <div class="insight-card">
+                <h3><i class="fas fa-chart-line"></i> Análise Técnica das Medidas</h3>
+                <p><strong>Média vs Mediana:</strong> A média (8,81) é 3,5x maior que a mediana (2,5). Isso prova a existência de outliers (valores extremos) — um grupo pequeno de apostadores intensivos puxa a média para cima enquanto a maioria aposta pouco.<br><br>
+                <strong>Desvio Padrão (12,05):</strong> Valor muito alto, indicando que os dados estão extremamente espalhados.<br><br>
+                <strong>CV (136,8%):</strong> Acima de 50% é alta dispersão. Acima de 100% é extremamente alto → os comportamentos são completamente diferentes entre os respondentes.</p>
+            </div>
+        </div>
+
+        <footer>
+            <div>FMU - Centro Universitário | Disciplina: Matemática Computacional</div>
+            <div class="developer-name">Desenvolvido por RHUAN HENRIQUE</div>
+        </footer>
+    </div>
+</div>
+
+<script>
+    const n = 24;
+    let charts = {};
+
+    function destroyCharts() {
+        Object.values(charts).forEach(chart => { if (chart) chart.destroy(); });
+        charts = {};
+    }
+
+    function initCharts() {
+        const freqCtx = document.getElementById('freqChart');
+        if (freqCtx && !charts.freq) {
+            charts.freq = new Chart(freqCtx, { 
+                type: 'bar', 
+                data: { labels: ["1x/mês","2-3x","4-7x","8-15x","16-30x","30+x"], datasets: [{ label: 'Pessoas', data: [10,3,4,2,3,2], backgroundColor: 'rgba(204, 9, 47, 0.7)', borderColor: '#CC092F', borderWidth: 1, borderRadius: 8 }] }, 
+                options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#9CA3AF' } }, tooltip: { callbacks: { label: (ctx) => `${ctx.raw} pessoas (${(ctx.raw/n*100).toFixed(1)}%)` } } }, scales: { y: { max: 12, ticks: { color: '#9CA3AF' } }, x: { ticks: { color: '#9CA3AF', rotation: 15 } } } } 
+            });
+        }
+        
+        const gastoCtx = document.getElementById('gastoChart');
+        if (gastoCtx && !charts.gasto) {
+            charts.gasto = new Chart(gastoCtx, { 
+                type: 'pie', 
+                data: { labels: ["R$0","R$1-200","R$201-400","R$401-600","R$601-800","R$801-1000","R$1000+"], 
+                datasets: [{ data: [5, 8, 3, 2, 2, 2, 2], 
+                backgroundColor: ['#6B7280', '#CC092F', '#FF6B35', '#10B981', '#3B82F6', '#8B5CF6', '#F59E0B'], 
+                borderColor: '#0D0D14', borderWidth: 2 }] }, 
+                options: { responsive: true, plugins: { legend: { position: 'right', labels: { color: '#9CA3AF', font: { size: 10 } } }, tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw} pessoas (${(ctx.raw/n*100).toFixed(1)}%)` } } } } 
+            });
+        }
+        
+        const ganhoCtx = document.getElementById('ganhoChart');
+        if (ganhoCtx && !charts.ganho) {
+            charts.ganho = new Chart(ganhoCtx, { 
+                type: 'bar', 
+                data: { labels: ["Até R$10","R$11-50","R$51-100","R$101-500","+R$500","+R$1000"], datasets: [{ label: 'Pessoas', data: [3,2,3,4,8,4], backgroundColor: 'rgba(16,185,129,0.7)', borderColor: '#10B981', borderRadius: 8 }] }, 
+                options: { responsive: true, plugins: { legend: { labels: { color: '#9CA3AF' } }, tooltip: { callbacks: { label: (ctx) => `${ctx.raw} pessoas (${(ctx.raw/n*100).toFixed(1)}%)` } } }, scales: { y: { max: 10, ticks: { color: '#9CA3AF' } }, x: { ticks: { color: '#9CA3AF', rotation: 15 } } } } 
+            });
+        }
+        
+        const prejCtx = document.getElementById('prejuizoChart');
+        if (prejCtx && !charts.prejuizo) {
+            charts.prejuizo = new Chart(prejCtx, { 
+                type: 'bar', 
+                data: { labels: ["R$10-","R$11-50","R$51-500","R$501-1k","+R$1k","Nenhum"], datasets: [{ label: 'Pessoas', data: [8,3,6,2,2,3], backgroundColor: 'rgba(255,107,107,0.7)', borderColor: '#FF6B6B', borderRadius: 8 }] }, 
+                options: { responsive: true, plugins: { legend: { labels: { color: '#9CA3AF' } }, tooltip: { callbacks: { label: (ctx) => `${ctx.raw} pessoas (${(ctx.raw/n*100).toFixed(1)}%)` } } }, scales: { y: { max: 10, ticks: { color: '#9CA3AF' } }, x: { ticks: { color: '#9CA3AF', rotation: 15 } } } } 
+            });
+        }
+        
+        const expCtx = document.getElementById('experienciaChart2');
+        if (expCtx && !charts.exp2) {
+            charts.exp2 = new Chart(expCtx, { 
+                type: 'bar', 
+                data: { labels: ["<1m","1-3m","3-6m","6m-1a","1-2a","2a+"], datasets: [{ label: 'Pessoas', data: [4,5,3,3,4,5], backgroundColor: 'rgba(139,92,246,0.7)', borderColor: '#8B5CF6', borderRadius: 8 }] }, 
+                options: { responsive: true, plugins: { legend: { labels: { color: '#9CA3AF' } }, tooltip: { callbacks: { label: (ctx) => `${ctx.raw} pessoas (${(ctx.raw/n*100).toFixed(1)}%)` } } }, scales: { y: { max: 8, ticks: { color: '#9CA3AF' } }, x: { ticks: { color: '#9CA3AF', rotation: 15 } } } } 
+            });
+        }
+        
+        const compCtx = document.getElementById('comparativoChart2');
+        if (compCtx && !charts.comp2) {
+            charts.comp2 = new Chart(compCtx, { 
+                type: 'bar', 
+                data: { labels: ['Ganhos > R$500', 'Perdas > R$1.000'], datasets: [{ label: 'Pessoas', data: [14, 2], backgroundColor: ['rgba(16,185,129,0.8)', 'rgba(255,107,107,0.8)'], borderColor: ['#10B981', '#FF6B6B'], borderRadius: 8 }] }, 
+                options: { responsive: true, plugins: { legend: { labels: { color: '#9CA3AF' } }, tooltip: { callbacks: { label: (ctx) => `${ctx.raw} pessoas (${(ctx.raw/n*100).toFixed(1)}%)` } } }, scales: { y: { max: 18, ticks: { color: '#9CA3AF' } }, x: { ticks: { color: '#9CA3AF' } } } } 
+            });
+        }
+    }
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const tabId = item.getAttribute('data-tab');
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            item.classList.add('active');
+            setTimeout(() => { destroyCharts(); initCharts(); }, 50);
+        });
+    });
+
+    initCharts();
+</script>
+</body>
+</html>
